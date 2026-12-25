@@ -22,7 +22,7 @@ class RattleTypes < Formula
     (testpath/"rattle.types").write "type Seats = 1 <= self <= 500\n"
     (testpath/"a.py").write "# rattle: (total: int, seats: Seats) -> int\ndef each(total, seats):\n    return total // seats\n"
     assert_match "ok", shell_output("#{bin}/rattle-types #{testpath}")
-    (testpath/"a.py").write "# rattle: (total: int, seats: int) -> int\ndef each(total, seats):\n    return total // seats\n"
-    assert_match "divisor may be 0", shell_output("#{bin}/rattle-types #{testpath}", 1)
+    (testpath/"b.py").write "# rattle: (total: int, seats: int) -> int\ndef part(total, seats):\n    return total // seats\n"
+    assert_match "divisor may be 0", shell_output("#{bin}/rattle-types #{testpath}/b.py", 1)
   end
 end
