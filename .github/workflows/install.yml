@@ -1,0 +1,31 @@
+# The formula, installed and tested on Mac and Linux.
+name: install
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  brew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Homebrew/actions/setup-homebrew@master
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Homebrew/pip_cache
+          key: pip-${{ runner.os }}-${{ hashFiles('Formula/*.rb') }}
+      - name: Install and test
+        run: |
+          brew tap local/test "$GITHUB_WORKSPACE"
+          brew trust --tap local/test || true
+          brew install local/test/rattle-types
+          brew test local/test/rattle-types
